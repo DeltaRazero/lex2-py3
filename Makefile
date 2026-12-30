@@ -1,9 +1,9 @@
 
-# Select Python testing framework, based on availability
-ifneq ($(shell which pytest),)
-    TEST_FRAMEWORK = pytest
+# Check the interpreter that will run the tests.
+ifeq ($(shell python -c "from importlib.util import find_spec; print(bool(find_spec('pytest')))"),True)
+    TEST_FRAMEWORK = python -m pytest
 endif
-TEST_FRAMEWORK ?= python -m unittest
+TEST_FRAMEWORK ?= python -m unittest discover -s
 
 # *****************************************************************************
 
