@@ -175,6 +175,7 @@ class TextstreamDisk (__.TextstreamBase, __.TextstreamInterface):
     self._buffer_pos   = 0
     self._buffer_size  = len(self._buffer)
     self._buffer_split = self._buffer_size // 2
+    self._is_eof = self._f_is_eof and not self._buffer
 
     return
 

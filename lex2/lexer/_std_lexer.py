@@ -156,7 +156,7 @@ class StdLexer (__.LexerBase):
             ts.update(2)
 
         # TAB character.
-        case ' ':
+        case '\t':
           opt = opts.tab
           if (opt.ignored):
             goto_matchers = True
@@ -222,9 +222,8 @@ class StdLexer (__.LexerBase):
     # or EOF.
     SEPARATOR_CHARS = (' ', '\t', '\n', '\r')
     unknown_data = ""
-    while (not self._ts.is_eof()):
-      n_chars_read = 0
-      unread_buffer_data = self._ts.get_buffer()[self._ts.get_buffer_position():]
+    while (not ts.is_eof()):
+      unread_buffer_data = ts.get_buffer()[ts.get_buffer_position():]
 
       for n_chars_read, char in enumerate(unread_buffer_data):
         if (char in SEPARATOR_CHARS):
@@ -234,6 +233,6 @@ class StdLexer (__.LexerBase):
       # If the buffer is exhausted, the unknown data is continued in the next
       # buffer.
       unknown_data += unread_buffer_data
-      self._ts.update(n_chars_read)
+      ts.update(len(unread_buffer_data))
 
     raise __.excs.UnknownTokenError(token.pos, unknown_data)

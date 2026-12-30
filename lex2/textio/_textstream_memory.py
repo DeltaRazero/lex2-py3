@@ -45,6 +45,7 @@ class TextstreamMemory (__.TextstreamBase, __.TextstreamInterface):
 
     self._buffer = str_data
     self._buffer_size = len(str_data)
+    self._is_eof = not str_data
 
     return
 
