@@ -53,19 +53,21 @@ class StdLexer (__.LexerBase):
 
   # :: PUBLIC METHODS :: #
 
+  def close(self) -> None:
+    self._current_token = None
+    super().close()
+
   def peek_token(self) -> __.Token:
-    if (self._current_token):
-      return self._current_token
-    self._current_token = self.next_token()
+    if (not self._ts):
+      raise RuntimeError("No open textstream to read data from.")
+    if (self._current_token is None):
+      self._current_token = self._tokenize_separators()
     return self._current_token
 
   def next_token(self) -> __.Token:
-    if (not self._ts):
-      raise RuntimeError("No open textstream to read data from.")
-    # If a token was peeked, return that first.
-    if (self._current_token):
-      self._current_token
-    return self._tokenize_separators()
+    token = self.peek_token()
+    self._current_token = None
+    return token
 
   # :: PRIVATE METHODS :: #
 
@@ -154,7 +156,7 @@ class StdLexer (__.LexerBase):
             ts.update(2)
 
         # TAB character.
-        case ' ':
+        case '\t':
           opt = opts.tab
           if (opt.ignored):
             goto_matchers = True
@@ -213,16 +215,15 @@ class StdLexer (__.LexerBase):
         if (self._options.id_returns.get(rule.id, rule.returns)):
           return token
         del token
-        return self.next_token()
+        return self._tokenize_separators()
 
     # If no match has been found, we throw an error.
     # Include all characters until a separator character (SPACE, TAB, NEWLINE)
     # or EOF.
     SEPARATOR_CHARS = (' ', '\t', '\n', '\r')
     unknown_data = ""
-    while (not self._ts.is_eof()):
-      n_chars_read = 0
-      unread_buffer_data = self._ts.get_buffer()[self._ts.get_buffer_position():]
+    while (not ts.is_eof()):
+      unread_buffer_data = ts.get_buffer()[ts.get_buffer_position():]
 
       for n_chars_read, char in enumerate(unread_buffer_data):
         if (char in SEPARATOR_CHARS):
@@ -232,6 +233,6 @@ class StdLexer (__.LexerBase):
       # If the buffer is exhausted, the unknown data is continued in the next
       # buffer.
       unknown_data += unread_buffer_data
-      self._ts.update(n_chars_read)
+      ts.update(len(unread_buffer_data))
 
     raise __.excs.UnknownTokenError(token.pos, unknown_data)

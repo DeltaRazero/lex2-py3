@@ -196,7 +196,7 @@ class TextstreamBase (TextstreamInterface, __.abc.ABC): # pylint: disable=abstra
         # chars = chars[i+1:]
         # strlen = sizeof(chars)
         # -- When using Unicode-aware or ASCII-only strings:
-        strlen -= i -1
+        strlen -= i + 1
         break
 
     _tp.col += strlen

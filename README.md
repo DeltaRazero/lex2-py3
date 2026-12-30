@@ -127,7 +127,7 @@ lexer.close()
 
 For development you will need the following dependencies:
 * Python:
-    * Version 3.8+
+    * Version 3.10+
     * Packages can be installed via `requirements.txt`, using the following command:
       ```console
       pip install -r requirements.txt
@@ -135,6 +135,17 @@ For development you will need the following dependencies:
 * Documentation (for diagrams via PlantUML)
     * Java
     * Graphiz
+
+
+## Running the tests
+
+From the repository root, run the suite with Python's built-in test runner.
+
+```console
+python -m unittest discover -s tests
+```
+
+`make test` runs the same suite with pytest when available and falls back to unittest.
 
 
 ## Contributing
