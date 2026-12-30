@@ -71,6 +71,34 @@ class LexerTests(unittest.TestCase):
     self.assertEqual(caught.exception.expected_ids, ["NUMBER"])
     self.assertEqual(caught.exception.data, "name")
 
+  def test_validation_against_multiple_rules(self):
+    self.lexer.load("name")
+    token = self.lexer.next_token()
+    token.validate_rule_oneof([self.number, self.word])
+    with self.assertRaises(lex2.excs.UnexpectedTokenError) as caught:
+      token.validate_rule_oneof([self.number, lex2.predefs.space])
+    self.assertEqual(caught.exception.expected_ids, ["NUMBER", "SPACE"])
+    self.assertEqual(caught.exception.received_id, "WORD")
+
+  def test_peek_leaves_the_token_for_the_next_read(self):
+    self.lexer.load("first second")
+    self.assertEqual(self.lexer.peek_token().data, "first")
+    self.assertEqual(self.lexer.peek_token().data, "first")
+    self.assertEqual(self.lexer.next_token().data, "first")
+    self.assertEqual(self.lexer.peek_token().data, "second")
+    self.assertEqual(self.lexer.next_token().data, "second")
+    with self.assertRaises(lex2.excs.EOF):
+      self.lexer.peek_token()
+
+  def test_replacing_input_discards_lookahead(self):
+    self.lexer.load("old")
+    self.lexer.peek_token()
+    self.lexer.load("new")
+    self.assertEqual(self.lexer.peek_token().data, "new")
+    self.lexer.close()
+    with self.assertRaises(RuntimeError):
+      self.lexer.peek_token()
+
   def test_invalid_rules(self):
     with self.assertRaises(ValueError):
       lex2.Rule("EMPTY", "")

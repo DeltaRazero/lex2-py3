@@ -53,19 +53,21 @@ class StdLexer (__.LexerBase):
 
   # :: PUBLIC METHODS :: #
 
+  def close(self) -> None:
+    self._current_token = None
+    super().close()
+
   def peek_token(self) -> __.Token:
-    if (self._current_token):
-      return self._current_token
-    self._current_token = self.next_token()
+    if (not self._ts):
+      raise RuntimeError("No open textstream to read data from.")
+    if (self._current_token is None):
+      self._current_token = self._tokenize_separators()
     return self._current_token
 
   def next_token(self) -> __.Token:
-    if (not self._ts):
-      raise RuntimeError("No open textstream to read data from.")
-    # If a token was peeked, return that first.
-    if (self._current_token):
-      self._current_token
-    return self._tokenize_separators()
+    token = self.peek_token()
+    self._current_token = None
+    return token
 
   # :: PRIVATE METHODS :: #
 
@@ -213,7 +215,7 @@ class StdLexer (__.LexerBase):
         if (self._options.id_returns.get(rule.id, rule.returns)):
           return token
         del token
-        return self.next_token()
+        return self._tokenize_separators()
 
     # If no match has been found, we throw an error.
     # Include all characters until a separator character (SPACE, TAB, NEWLINE)

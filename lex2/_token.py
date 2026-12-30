@@ -118,7 +118,7 @@ class Token:
 
     Raises
     ------
-    UnknownTokenError
+    UnexpectedTokenError
       When the token's identifier does not match that of a given rule.
     """
     if (not self.is_rule(expected_rule)):
@@ -135,9 +135,9 @@ class Token:
 
     Raises
     ------
-    UnknownTokenError
+    UnexpectedTokenError
       When the token's identifier does not match that of a given rule.
     """
-    if (not self.validate_rule_oneof(expected_rules)):
+    if (not self.is_rule_oneof(expected_rules)):
       raise __.excs.UnexpectedTokenError(self.pos, self.data, self.id, [er.id for er in expected_rules])
     return
