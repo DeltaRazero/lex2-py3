@@ -64,7 +64,8 @@ class InputTests(unittest.TestCase):
   def test_file_input_with_and_without_buffering(self):
     with TemporaryDirectory() as directory:
       path = Path(directory) / "words.txt"
-      words = ["alpha", "beta", "gamma"] * 150
+      # The first refill of a 1000-byte buffer ends inside the first 猫.
+      words = ["x"] * 750 + ["猫", "café"] * 150
       path.write_text(" ".join(words), encoding="utf-8")
       for size in (0, 1):
         with self.subTest(buffer_size=size):

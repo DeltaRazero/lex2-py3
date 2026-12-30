@@ -215,7 +215,7 @@ class TextstreamDisk (__.TextstreamBase, __.TextstreamInterface):
 
     # In case multi-byte characters are present, some may not have been decoded
     # towards the end of the buffer. We keep those undecoded bytes and insert
-    # them at the beginning og the next buffer when updating.
+    # them at the beginning of the next buffer when updating.
     n_undecoded_bytes = (
       n_bytes -
       self._binary_string_length(self._buffer) +
@@ -232,4 +232,4 @@ class TextstreamDisk (__.TextstreamBase, __.TextstreamInterface):
         self._byte_buffer       = bytes()
         self._n_undecoded_bytes = 0
 
-      return self._buffer
+    return self._buffer
