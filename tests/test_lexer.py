@@ -1,5 +1,7 @@
 """Exercise the public lexer API using the default regex matcher."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import unittest
 
 import lex2
@@ -98,6 +100,19 @@ class LexerTests(unittest.TestCase):
     self.lexer.close()
     with self.assertRaises(RuntimeError):
       self.lexer.peek_token()
+
+  def test_profiler_counts_consumed_tokens_only(self):
+    make_profiler = lex2.make_lexer(LEXER_T=lex2.lexer.ProfilerLexer)
+    comment = lex2.predefs.Comments().add_multiline_comment(r"/\*", r"\*/")
+    lexer = make_profiler([comment.rule(), self.word])
+    lexer.load("/* skip */ first second")
+    with redirect_stdout(StringIO()) as report:
+      lexer.peek_token()
+      lexer.next_token()
+      lexer.peek_token()
+      lexer.close()
+    self.assertIn("WORD : 1", report.getvalue().splitlines())
+    self.assertNotIn("COMMENT", report.getvalue())
 
   def test_invalid_rules(self):
     with self.assertRaises(ValueError):
